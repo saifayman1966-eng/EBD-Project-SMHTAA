@@ -1,9 +1,25 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import ProductList from "./components/ProductList.jsx";
 import PerfumeFinder from "./components/PerfumeFinder.jsx";
+import ShoppingBag from "./components/ShoppingBag.jsx";
 import "./auth.css";
 
 const AUTH_API = "http://localhost:3000/api/auth";
+const CART_API = "http://localhost:3000/api/cart";
+
+async function requestCart(token, path = "", method = "GET", body) {
+  const response = await fetch(`${CART_API}${path}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      ...(body ? { "Content-Type": "application/json" } : {}),
+    },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message || "Shopping bag request failed.");
+  return data;
+}
 
 export default function App() {
   const [mode, setMode] = useState("login");
@@ -15,6 +31,81 @@ export default function App() {
   const [token, setToken] = useState(
     () => localStorage.getItem("mystaToken") || ""
   );
+  const [cart, setCart] = useState({ items: [], subtotal: 0 });
+  const [cartLoading, setCartLoading] = useState(false);
+  const [cartBusy, setCartBusy] = useState(false);
+  const [cartMessage, setCartMessage] = useState("");
+  const [cartError, setCartError] = useState(false);
+
+  useEffect(() => {
+    if (!token) {
+      setCart({ items: [], subtotal: 0 });
+      setCartLoading(false);
+      return undefined;
+    }
+
+    let cancelled = false;
+    setCartLoading(true);
+    requestCart(token)
+      .then((data) => {
+        if (!cancelled) setCart(data.cart);
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          setCartMessage(error.message || "Could not load your shopping bag.");
+          setCartError(true);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setCartLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
+
+  const runCartAction = useCallback(async (path, method, body, successMessage) => {
+    if (!token) {
+      setCartError(true);
+      setCartMessage("Log in to add perfumes to your bag.");
+      return null;
+    }
+
+    setCartBusy(true);
+    setCartError(false);
+    setCartMessage("");
+    try {
+      const data = await requestCart(token, path, method, body);
+      setCart(data.cart);
+      setCartMessage(data.message || successMessage);
+      return data.order || null;
+    } catch (error) {
+      setCartError(true);
+      setCartMessage(error.message || "Shopping bag request failed.");
+      return null;
+    } finally {
+      setCartBusy(false);
+    }
+  }, [token]);
+
+  const handleAddToCart = useCallback((productId) => {
+    return runCartAction("/items", "POST", { productId, quantity: 1 }, "Perfume added to your bag.");
+  }, [runCartAction]);
+
+  const handleQuantityChange = useCallback((productId, quantity) => {
+    return runCartAction(`/items/${productId}`, "PATCH", { quantity }, "Bag quantity updated.");
+  }, [runCartAction]);
+
+  const handleRemoveFromCart = useCallback((productId) => {
+    return runCartAction(`/items/${productId}`, "DELETE", undefined, "Perfume removed from your bag.");
+  }, [runCartAction]);
+
+  const handleCheckout = useCallback((deliveryDetails) => {
+    return runCartAction("/checkout", "POST", deliveryDetails, "Your order has been placed.");
+  }, [runCartAction]);
+
+  const cartCount = cart.items.reduce((sum, item) => sum + item.quantity, 0);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -66,6 +157,9 @@ export default function App() {
         {token ? (
           <>
             <p>You are logged in.</p>
+            <a className="account-bag-link" href="#shopping-bag">
+              Shopping bag ({cartCount})
+            </a>
             <button type="button" onClick={logOut}>
               Log out
             </button>
@@ -133,7 +227,7 @@ export default function App() {
       </section>
 
       {token ? (
-        <PerfumeFinder token={token} />
+        <PerfumeFinder token={token} onAddToCart={handleAddToCart} />
       ) : (
         <section className="auth-section">
           <h2>Find your fragrance</h2>
@@ -141,7 +235,18 @@ export default function App() {
         </section>
       )}
 
-      <ProductList />
+      <ProductList onAddToCart={handleAddToCart} />
+      <ShoppingBag
+        token={token}
+        cart={cart}
+        loading={cartLoading}
+        busy={cartBusy}
+        message={cartMessage}
+        isError={cartError}
+        onQuantityChange={handleQuantityChange}
+        onRemove={handleRemoveFromCart}
+        onCheckout={handleCheckout}
+      />
     </>
   );
 }
