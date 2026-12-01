@@ -4,7 +4,8 @@
   "description": "Mysta Smart Perfume Shopping Platform Backend",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "seed:perfumes": "node seedPerfumes.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

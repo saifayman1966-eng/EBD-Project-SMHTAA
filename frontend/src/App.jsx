@@ -1,5 +1,6 @@
 import { useState } from "react";
 import ProductList from "./components/ProductList.jsx";
+import PerfumeFinder from "./components/PerfumeFinder.jsx";
 import "./auth.css";
 
 const AUTH_API = "http://localhost:3000/api/auth";
@@ -130,6 +131,15 @@ export default function App() {
           </p>
         )}
       </section>
+
+      {token ? (
+        <PerfumeFinder token={token} />
+      ) : (
+        <section className="auth-section">
+          <h2>Find your fragrance</h2>
+          <p>Log in to take the scent questionnaire and save your preferences.</p>
+        </section>
+      )}
 
       <ProductList />
     </>

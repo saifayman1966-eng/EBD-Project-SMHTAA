@@ -1,0 +1,75 @@
+.perfume-finder {
+  max-width: 1200px;
+  margin: 2rem auto;
+  padding: 2rem 1rem;
+  color: #211b18;
+}
+
+.perfume-finder h2,
+.perfume-finder h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+}
+
+.perfume-finder h2 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.finder-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+  padding: 0;
+  border: 0;
+}
+
+.finder-options legend {
+  margin-bottom: 0.8rem;
+  color: #51463f;
+}
+
+.finder-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid #d8cec5;
+  border-radius: 2rem;
+  cursor: pointer;
+}
+
+.finder-option input {
+  accent-color: #5632e8;
+}
+
+.perfume-finder form > button {
+  min-height: 46px;
+  padding: 0.7rem 1.2rem;
+  border: 0;
+  border-radius: 2rem;
+  background: #5632e8;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.perfume-finder form > button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.finder-message.error {
+  color: #b42318;
+}
+
+.finder-results {
+  margin-top: 2rem;
+}
+
+.matched-preferences {
+  margin: 0.6rem 0 0;
+  color: #51463f;
+  font-size: 0.9rem;
+}

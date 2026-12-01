@@ -178,6 +178,14 @@ npm start
 
 The API runs on [http://localhost:3000](http://localhost:3000).
 
+To load the Mysta perfume catalog and its published scent notes into the connected MongoDB database, run this once from the `backend` folder after configuring `.env`:
+
+```bash
+npm run seed:perfumes
+```
+
+The seed command can be rerun safely; it updates the catalog entries by perfume name instead of creating duplicates.
+
 | Variable in `.env` | What it is |
 |---|---|
 | `MONGODB_URI` | The connection string of your MongoDB Atlas database |

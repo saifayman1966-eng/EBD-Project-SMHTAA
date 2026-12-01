@@ -77,7 +77,22 @@ export function createProductCard(product, options = {}) {
     card.append(makeTextElement('p', 'size', details.join(' · ')));
   }
 
-  if (Array.isArray(product.scentNotes) && product.scentNotes.length) {
+  const notePyramid = product.notePyramid;
+  const hasNotePyramid = notePyramid && ["top", "middle", "base"].some(
+    (layer) => Array.isArray(notePyramid[layer]) && notePyramid[layer].length
+  );
+
+  if (hasNotePyramid) {
+    const noteBlock = document.createElement('div');
+    noteBlock.className = 'product-card__notes';
+    for (const [layer, label] of [["top", "Top"], ["middle", "Middle"], ["base", "Base"]]) {
+      const notes = notePyramid[layer];
+      if (Array.isArray(notes) && notes.length) {
+        noteBlock.append(makeTextElement('p', 'product-card__note-layer', `${label}: ${notes.join(' · ')}`));
+      }
+    }
+    card.append(noteBlock);
+  } else if (Array.isArray(product.scentNotes) && product.scentNotes.length) {
     card.append(makeTextElement('p', 'product-card__notes', product.scentNotes.join(' · ')));
   }
 

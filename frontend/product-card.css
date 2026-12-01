@@ -19,6 +19,10 @@
   line-height: 1.5;
 }
 
+.product-card__note-layer {
+  margin: 0 0 0.25rem;
+}
+
 .product-card__stock-status {
   color: #8a4b38;
   font-size: 0.8rem;
