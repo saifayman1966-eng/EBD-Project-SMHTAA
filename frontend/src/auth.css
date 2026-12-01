@@ -75,13 +75,6 @@
   cursor: pointer;
 }
 
-.account-bag-link {
-  display: inline-block;
-  margin: 0 1rem 0.5rem 0;
-  color: #5632e8;
-  font-weight: 600;
-}
-
 .auth-section p[role="status"] {
   margin-top: 1rem;
   font-size: 0.95rem;

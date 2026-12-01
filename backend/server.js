@@ -6,7 +6,6 @@ require("dotenv").config();
 const productsRouter = require("./routes/products");
 const authRouter = require("./routes/auth");
 const fragranceProfileRouter = require("./routes/fragranceProfile");
-const cartRouter = require("./routes/cart");
 
 const app = express();
 
@@ -20,7 +19,6 @@ app.get("/api/health", (req, res) => {
 app.use("/api/products", productsRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/fragrance-profile", fragranceProfileRouter);
-app.use("/api/cart", cartRouter);
 
 const PORT = process.env.PORT || 3000;
 

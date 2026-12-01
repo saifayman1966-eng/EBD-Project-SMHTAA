@@ -21,7 +21,7 @@ export function createNavbar() {
       <a href="#contact">Contact</a>
     </div>
 
-    <a class="mysta-cart" href="#shopping-bag">Shopping Bag</a>
+    <a class="mysta-cart" href="#cart">Shopping Bag</a>
   `;
 
   const menuButton = navbar.querySelector(".mysta-menu-toggle");

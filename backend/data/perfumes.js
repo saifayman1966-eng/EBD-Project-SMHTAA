@@ -1,4 +1,4 @@
-// The catalog shows availability, not exact quantities. Available items are assigned 10 demo units;
+// The catalog shows availability, not exact quantities. Stock 1 is a demo placeholder for listed items;
 // sold-out products are set to 0.
 const perfumes = [
   {
@@ -189,7 +189,7 @@ module.exports = perfumes.map((perfume) => {
     name: perfume.name,
     description: `${perfume.name} fragrance. ${notesText}.`,
     price: 600,
-    stock: perfume.stock === 0 ? 0 : 10,
+    stock: perfume.stock,
     scentNotes,
     notePyramid: perfume.notePyramid,
     fragranceFamilies: [],

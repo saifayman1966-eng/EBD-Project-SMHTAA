@@ -186,15 +186,6 @@ npm run seed:perfumes
 
 The seed command can be rerun safely; it updates the catalog entries by perfume name instead of creating duplicates.
 
-### Shopping bag and orders
-
-- `GET /api/cart` returns the signed-in customer's bag.
-- `POST /api/cart/items` adds a perfume and quantity; repeat adds increase its quantity.
-- `PATCH /api/cart/items/:productId` changes quantity, and `DELETE /api/cart/items/:productId` removes it.
-- `POST /api/cart/checkout` accepts `recipientName`, `phone`, and `address`, creates an order, decrements stock, and empties the bag. Checkout records an order but does not process payment. MongoDB transactions are used to keep stock, order, and cart updates together.
-
-Cart and checkout requests require `Authorization: Bearer <login-token>`.
-
 | Variable in `.env` | What it is |
 |---|---|
 | `MONGODB_URI` | The connection string of your MongoDB Atlas database |
