@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 require("dotenv").config();
 
 const productsRouter = require("./routes/products");
+const authRouter = require("./routes/auth");
 
 const app = express();
 
@@ -15,6 +16,7 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/products", productsRouter);
+app.use("/api/auth", authRouter);
 
 const PORT = process.env.PORT || 3000;
 
