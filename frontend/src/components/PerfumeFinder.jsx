@@ -12,7 +12,7 @@ const PREFERENCES = [
   { value: "spicy", label: "Spicy" },
 ];
 
-export default function PerfumeFinder({ token }) {
+export default function PerfumeFinder({ token, onAddToCart }) {
   const [selected, setSelected] = useState([]);
   const [recommendations, setRecommendations] = useState([]);
   const [message, setMessage] = useState("");
@@ -93,7 +93,7 @@ export default function PerfumeFinder({ token }) {
           <div className="product-grid">
             {recommendations.map((product) => (
               <div key={product._id}>
-                <ProductCard product={product} />
+                <ProductCard product={product} onAddToCart={onAddToCart} />
                 <p className="matched-preferences">
                   Matches: {product.matchedPreferences.join(", ")}
                 </p>
