@@ -7,6 +7,7 @@ const productsRouter = require("./routes/products");
 const authRouter = require("./routes/auth");
 const fragranceProfileRouter = require("./routes/fragranceProfile");
 const cartRouter = require("./routes/cart");
+const reviewsRouter = require("./routes/reviews");
 
 const app = express();
 
@@ -21,6 +22,7 @@ app.use("/api/products", productsRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/fragrance-profile", fragranceProfileRouter);
 app.use("/api/cart", cartRouter);
+app.use("/api/reviews", reviewsRouter);
 
 const PORT = process.env.PORT || 3000;
 

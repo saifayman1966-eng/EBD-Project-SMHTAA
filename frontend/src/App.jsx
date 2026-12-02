@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import ProductList from "./components/ProductList.jsx";
 import PerfumeFinder from "./components/PerfumeFinder.jsx";
 import ShoppingBag from "./components/ShoppingBag.jsx";
+import ProductReviews from "./components/ProductReviews.jsx";
 import "./auth.css";
 
 const AUTH_API = "http://localhost:3000/api/auth";
@@ -236,6 +237,7 @@ export default function App() {
       )}
 
       <ProductList onAddToCart={handleAddToCart} />
+      <ProductReviews token={token} />
       <ShoppingBag
         token={token}
         cart={cart}
