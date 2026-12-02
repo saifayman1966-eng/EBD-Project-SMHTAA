@@ -4,7 +4,7 @@ import "./ProductList.css";
 
 const PRODUCTS_URL = "http://localhost:3000/api/products";
 
-export default function ProductList({ onAddToCart, onRequestRestock }) {
+export default function ProductList({ onAddToCart, onRequestRestock, onToggleWishlist, wishlistIds = [] }) {
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState("");
   const [family, setFamily] = useState("");
@@ -146,6 +146,8 @@ export default function ProductList({ onAddToCart, onRequestRestock }) {
               product={product}
               onAddToCart={onAddToCart}
               onRequestRestock={onRequestRestock}
+              onToggleWishlist={onToggleWishlist}
+              isWishlisted={wishlistIds.includes(String(product._id ?? product.id))}
             />
           ))}
         </div>

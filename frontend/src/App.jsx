@@ -3,10 +3,12 @@ import ProductList from "./components/ProductList.jsx";
 import PerfumeFinder from "./components/PerfumeFinder.jsx";
 import ShoppingBag from "./components/ShoppingBag.jsx";
 import ProductReviews from "./components/ProductReviews.jsx";
+import Wishlist from "./components/Wishlist.jsx";
 import "./auth.css";
 
 const AUTH_API = "http://localhost:3000/api/auth";
 const CART_API = "http://localhost:3000/api/cart";
+const WISHLIST_API = "http://localhost:3000/api/wishlist";
 
 async function requestCart(token, path = "", method = "GET", body) {
   const response = await fetch(`${CART_API}${path}`, {
@@ -19,6 +21,20 @@ async function requestCart(token, path = "", method = "GET", body) {
   });
   const data = await response.json();
   if (!response.ok) throw new Error(data.message || "Shopping bag request failed.");
+  return data;
+}
+
+async function requestWishlist(token, path = "", method = "GET", body) {
+  const response = await fetch(`${WISHLIST_API}${path}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      ...(body ? { "Content-Type": "application/json" } : {}),
+    },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message || "Wishlist request failed.");
   return data;
 }
 
@@ -37,6 +53,10 @@ export default function App() {
   const [cartBusy, setCartBusy] = useState(false);
   const [cartMessage, setCartMessage] = useState("");
   const [cartError, setCartError] = useState(false);
+  const [wishlist, setWishlist] = useState([]);
+  const [wishlistLoading, setWishlistLoading] = useState(false);
+  const [wishlistMessage, setWishlistMessage] = useState("");
+  const [wishlistError, setWishlistError] = useState(false);
 
   useEffect(() => {
     if (!token) {
@@ -59,6 +79,34 @@ export default function App() {
       })
       .finally(() => {
         if (!cancelled) setCartLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
+
+  useEffect(() => {
+    if (!token) {
+      setWishlist([]);
+      setWishlistLoading(false);
+      return undefined;
+    }
+
+    let cancelled = false;
+    setWishlistLoading(true);
+    requestWishlist(token)
+      .then((data) => {
+        if (!cancelled) setWishlist(data.products || []);
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          setWishlistMessage(error.message || "Could not load your wishlist.");
+          setWishlistError(true);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setWishlistLoading(false);
       });
 
     return () => {
@@ -105,6 +153,45 @@ export default function App() {
   const handleCheckout = useCallback((deliveryDetails) => {
     return runCartAction("/checkout", "POST", deliveryDetails, "Your order has been placed.");
   }, [runCartAction]);
+
+  const handleToggleWishlist = useCallback(async (productId) => {
+    if (!token) {
+      setWishlistError(true);
+      setWishlistMessage("Log in to save perfumes to your wishlist.");
+      return;
+    }
+
+    const isSaved = wishlist.some((product) => String(product.id) === String(productId));
+    setWishlistError(false);
+    setWishlistMessage("");
+    try {
+      const data = await requestWishlist(
+        token,
+        isSaved ? `/items/${productId}` : "/items",
+        isSaved ? "DELETE" : "POST",
+        isSaved ? undefined : { productId }
+      );
+      setWishlist(data.products || []);
+      setWishlistMessage(isSaved ? "Perfume removed from your wishlist." : "Perfume saved to your wishlist.");
+    } catch (error) {
+      setWishlistError(true);
+      setWishlistMessage(error.message || "Wishlist request failed.");
+    }
+  }, [token, wishlist]);
+
+  const handleRemoveFromWishlist = useCallback(async (productId) => {
+    if (!token) return;
+    setWishlistError(false);
+    setWishlistMessage("");
+    try {
+      const data = await requestWishlist(token, `/items/${productId}`, "DELETE");
+      setWishlist(data.products || []);
+      setWishlistMessage("Perfume removed from your wishlist.");
+    } catch (error) {
+      setWishlistError(true);
+      setWishlistMessage(error.message || "Could not remove this perfume.");
+    }
+  }, [token]);
 
   const cartCount = cart.items.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -160,6 +247,9 @@ export default function App() {
             <p>You are logged in.</p>
             <a className="account-bag-link" href="#shopping-bag">
               Shopping bag ({cartCount})
+            </a>
+            <a className="account-bag-link" href="#wishlist">
+              Wishlist ({wishlist.length})
             </a>
             <button type="button" onClick={logOut}>
               Log out
@@ -236,8 +326,20 @@ export default function App() {
         </section>
       )}
 
-      <ProductList onAddToCart={handleAddToCart} />
+      <ProductList
+        onAddToCart={handleAddToCart}
+        onToggleWishlist={handleToggleWishlist}
+        wishlistIds={wishlist.map((product) => String(product.id))}
+      />
       <ProductReviews token={token} />
+      <Wishlist
+        token={token}
+        products={wishlist}
+        loading={wishlistLoading}
+        message={wishlistMessage}
+        isError={wishlistError}
+        onRemove={handleRemoveFromWishlist}
+      />
       <ShoppingBag
         token={token}
         cart={cart}

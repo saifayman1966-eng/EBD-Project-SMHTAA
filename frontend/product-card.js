@@ -31,6 +31,8 @@ export function createProductCard(product, options = {}) {
     currency = 'EGP',
     onAddToCart,
     onRequestRestock,
+    onToggleWishlist,
+    isWishlisted = false,
   } = options;
   const productId = product._id ?? product.id;
   const productName = product.name || 'Mysta fragrance';
@@ -99,6 +101,19 @@ export function createProductCard(product, options = {}) {
   const footer = document.createElement('div');
   footer.className = 'product-footer';
   footer.append(makeTextElement('span', 'price', formatPrice(product.price, currency)));
+
+  const wishlistAction = document.createElement('button');
+  wishlistAction.className = 'btn btn-small product-card__wishlist';
+  wishlistAction.type = 'button';
+  wishlistAction.textContent = isWishlisted ? '♥ Saved' : '♡ Wishlist';
+  wishlistAction.setAttribute(
+    'aria-label',
+    `${isWishlisted ? 'Remove' : 'Save'} ${productName} ${isWishlisted ? 'from' : 'to'} wishlist`
+  );
+  wishlistAction.setAttribute('aria-pressed', String(isWishlisted));
+  wishlistAction.disabled = !productId || typeof onToggleWishlist !== 'function';
+  wishlistAction.addEventListener('click', () => onToggleWishlist(productId));
+  footer.append(wishlistAction);
 
   const action = document.createElement('button');
   action.className = 'btn btn-small product-card__action';
