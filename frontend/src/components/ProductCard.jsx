@@ -1,18 +1,58 @@
-import { useEffect, useRef } from "react";
-import { createProductCard } from "../../product-card.js";
 
-export default function ProductCard({ product, onAddToCart, onRequestRestock, onToggleWishlist, isWishlisted }) {
-  const mountRef = useRef(null);
 
-  useEffect(() => {
-    const mount = mountRef.current;
-    if (!mount) return undefined;
 
-    const card = createProductCard(product, { onAddToCart, onRequestRestock, onToggleWishlist, isWishlisted });
-    mount.replaceChildren(card);
+export default function ProductCard({
+  product,
+  onAddToCart,
+  onRequestRestock,
+  onToggleWishlist,
+  isWishlisted = false,
+}) {
+  const productId = product?._id ?? product?.id;
+  const inStock = Number(product?.stock) > 0;
 
-    return () => mount.replaceChildren();
-  }, [product, onAddToCart, onRequestRestock, onToggleWishlist, isWishlisted]);
+  return (
+    <article className="product-card">
+      {product.imageUrl && (
+        <img
+          src={product.imageUrl}
+          alt={product.name}
+          className="product-image"
+        />
+      )}
 
-  return <div className="product-card-mount" ref={mountRef} />;
+      <h3>{product.name}</h3>
+      <p>{product.description}</p>
+      <p>{Number(product.price).toLocaleString("en-EG")} EGP</p>
+
+      <button
+        type="button"
+        onClick={() => onToggleWishlist?.(productId)}
+        disabled={!productId || !onToggleWishlist}
+      >
+        {isWishlisted ? "♥ Saved" : "♡ Wishlist"}
+      </button>
+
+      {inStock ? (
+        <button
+          type="button"
+          onClick={() => onAddToCart?.(productId)}
+          disabled={!productId || !onAddToCart}
+        >
+          Add to bag
+        </button>
+      ) : (
+        <>
+          <p>Out of stock</p>
+          <button
+            type="button"
+            onClick={() => onRequestRestock?.(productId)}
+            disabled={!productId || !onRequestRestock}
+          >
+            Notify me
+          </button>
+        </>
+      )}
+    </article>
+  );
 }
