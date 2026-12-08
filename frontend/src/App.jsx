@@ -5,6 +5,7 @@ import PerfumeFinder from "./components/PerfumeFinder.jsx";
 import ShoppingBag from "./components/ShoppingBag.jsx";
 import ProductReviews from "./components/ProductReviews.jsx";
 import Wishlist from "./components/Wishlist.jsx";
+import Orders from "./components/Orders.jsx";
 import "./auth.css";
 
 const AUTH_API = "http://localhost:3000/api/auth";
@@ -53,6 +54,7 @@ export default function App() {
     () => localStorage.getItem("mystaToken") || ""
   );
 
+  const [latestOrderId, setLatestOrderId] = useState("");
   const [cart, setCart] = useState({ items: [], subtotal: 0 });
   const [cartLoading, setCartLoading] = useState(false);
   const [cartBusy, setCartBusy] = useState(false);
@@ -174,13 +176,15 @@ export default function App() {
     );
   }, [runCartAction]);
 
-  const handleCheckout = useCallback((deliveryDetails) => {
-    return runCartAction(
+  const handleCheckout = useCallback(async (deliveryDetails) => {
+    const order = await runCartAction(
       "/checkout",
       "POST",
       deliveryDetails,
       "Your order has been placed."
     );
+    if (order) setLatestOrderId(order.id);
+    return order;
   }, [runCartAction]);
 
   const handleToggleWishlist = useCallback(async (productId) => {
@@ -446,6 +450,7 @@ export default function App() {
         onRemove={handleRemoveFromCart}
         onCheckout={handleCheckout}
       />
+      {token && <Orders key={token} token={token} latestOrderId={latestOrderId} />}
     </>
   );
 }

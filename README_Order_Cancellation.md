@@ -201,6 +201,14 @@ The API runs on [http://localhost:3000](http://localhost:3000).
 | `MONGODB_URI` | The connection string of your MongoDB Atlas database |
 | `JWT_SECRET` | Any long random text, used to sign login tokens |
 
+### Submit a cancellation request
+
+Sign in and open **Your orders** below the shopping bag. For an order awaiting processing, enter a reason and select **Request cancellation**. The saved request appears as pending and remains visible after reload.
+
+- `GET /api/orders` lists the signed-in customer's orders and their cancellation request statuses.
+- `POST /api/orders/:orderId/cancellation-requests` accepts a JSON `reason` of 1 to 500 characters after trimming. Use the `order.id` returned by checkout. The endpoint saves one request per order and returns HTTP 201.
+- Both endpoints require the existing bearer login token. Admin review is outside the Milestone 2 submission flow.
+
 ### Front end
 
 ```bash
