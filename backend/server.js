@@ -12,6 +12,8 @@ const cartRouter = require("./routes/cart");
 const reviewsRouter = require("./routes/reviews");
 const wishlistRouter = require("./routes/wishlist");
 const restockRouter = require("./routes/restockRoutes");
+const ordersRouter = require("./routes/orders");
+const OrderCancellationRequest = require("./models/OrderCancellationRequest");
 
 const app = express();
 
@@ -32,6 +34,7 @@ app.use("/api/cart", cartRouter);
 app.use("/api/reviews", reviewsRouter);
 app.use("/api/wishlist", wishlistRouter);
 app.use("/api/restock-requests", restockRouter);
+app.use("/api/orders", ordersRouter);
 
 const PORT = process.env.PORT || 3000;
 
@@ -41,6 +44,7 @@ async function startServer() {
 
   if (mongoUri) {
     await mongoose.connect(mongoUri);
+    await OrderCancellationRequest.init();
     console.log("Connected to MongoDB.");
   } else {
     console.warn("MONGODB_URI is not set; database features may not work.");
